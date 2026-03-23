@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Word Search Portfolio</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: #0f172a;
+    color: white;
+}
+
+h1 {
+    color: #38bdf8;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(10, 35px);
+    gap: 5px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.cell {
+    width: 35px;
+    height: 35px;
+    background: #1e293b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.cell.selected {
+    background: #22c55e;
+}
+
+.word-list {
+    margin-top: 20px;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>🔤 Find My Skills</h1>
+<p>Select letters to find words</p>
+
+<div class="grid" id="grid"></div>
+
+<!-- ✅ Words list -->
+<div class="word-list">
+    <h3>Words:</h3>
+    <p id="words"></p>
+</div>
+
+<!-- ✅ Completion Message -->
+<h2 id="resultMsg"></h2>
+
+<script>
+const words = ["HTML", "CSS", "JS", "ARDUINO"];
+let foundWords = [];
+const gridSize = 10;
+let grid = [];
+let selected = "";
+
+// create empty grid
+for (let i = 0; i < gridSize; i++) {
+    grid[i] = [];
+    for (let j = 0; j < gridSize; j++) {
+        grid[i][j] = "";
+    }
+}
+
+// place words
+function placeWords() {
+    words.forEach(word => {
+        let row = Math.floor(Math.random() * gridSize);
+        let col = Math.floor(Math.random() * (gridSize - word.length));
+
+        for (let i = 0; i < word.length; i++) {
+            grid[row][col + i] = word[i];
+        }
+    });
+}
+
+// fill grid
+function fillGrid() {
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    for (let i = 0; i < gridSize; i++) {
+        for (let j = 0; j < gridSize; j++) {
+            if (grid[i][j] === "") {
+                grid[i][j] = letters[Math.floor(Math.random() * letters.length)];
+            }
+        }
+    }
+}
+
+// draw grid
+function drawGrid() {
+    const gridDiv = document.getElementById("grid");
+    gridDiv.innerHTML = "";
+
+    grid.forEach(row => {
+        row.forEach(letter => {
+            const div = document.createElement("div");
+            div.classList.add("cell");
+            div.innerText = letter;
+
+            div.onclick = () => {
+                div.classList.toggle("selected");
+                selected += letter;
+
+                if (words.includes(selected) && !foundWords.includes(selected)) {
+                    alert("✅ Found: " + selected);
+                    foundWords.push(selected);
+                    selected = "";
+
+                    // 🎉 Final Message
+                    if (foundWords.length === words.length) {
+                        document.getElementById("resultMsg").innerHTML = 
+                        "🎉🎉 Good Job! You found all words! 🎉";
+                    }
+                }
+            };
+
+            gridDiv.appendChild(div);
+        });
+    });
+}
+
+placeWords();
+fillGrid();
+drawGrid();
+
+document.getElementById("words").innerText = words.join(", ");
+</script>
+
+</body>
+</html>
